@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sage — Your AI Financial Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:    #f7f5f0;
+  --bg2:   #efede8;
+  --bg3:   #e8e5de;
+  --card:  #ffffff;
+  --border:#ddd9d0;
+  --b2:    #ccc8bf;
+  --sage:  #5a7a5a;
+  --sage2: #4a6a4a;
+  --sage3: rgba(90,122,90,0.08);
+  --sage4: rgba(90,122,90,0.15);
+  --amber: #b5750a;
+  --amb2:  rgba(181,117,10,0.1);
+  --red:   #c0392b;
+  --red2:  rgba(192,57,43,0.08);
+  --blue:  #1a5fa8;
+  --blu2:  rgba(26,95,168,0.08);
+  --text:  #1a1a1a;
+  --t2:    #666660;
+  --t3:    #999990;
+  --t4:    #cccccc;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans:  'DM Sans', sans-serif;
+  --mono:  'IBM Plex Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Layout */
+.shell {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  min-height: 100vh;
+}
+@media (max-width: 768px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  width: 300px;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--sage);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 16px;
+}
+.logo-name {
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.logo-tag {
+  font-size: 12px;
+  color: var(--t3);
+  margin-top: 2px;
+}
+
+/* Wallet card */
+.wallet-card {
+  margin: 16px 16px 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.wc-label {
+  font-size: 11px;
+  color: var(--t3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  font-family: var(--mono);
+}
+.wc-addr {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.wc-balance {
+  font-family: var(--serif);
+  font-size: 24px;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.wc-balance-sub { font-size: 13px; color: var(--t3); margin-top: 2px; }
+
+/* Health score */
+.health-ring-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 8px 16px 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.health-score {
+  font-family: var(--serif);
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.health-score.great { color: var(--sage); }
+.health-score.ok    { color: var(--amber); }
+.health-score.bad   { color: var(--red); }
+.health-label { font-size: 13px; color: var(--t2); margin-top: 2px; }
+.health-bar-wrap { flex: 1; }
+.health-bar {
+  height: 6px; background: var(--bg3); border-radius: 3px;
+  overflow: hidden; margin-bottom: 4px;
+}
+.health-fill {
+  height: 100%; border-radius: 3px; transition: width 1s ease;
+}
+.hf-great { background: var(--sage); }
+.hf-ok    { background: var(--amber); }
+.hf-bad   { background: var(--red); }
+.health-pct { font-family: var(--mono); font-size: 10px; color: var(--t3); }
+
+/* Advice history sidebar */
+.history-section {
+  padding: 16px;
+  flex: 1;
+}
+.hs-title {
+  font-size: 11px; color: var(--t3); text-transform: uppercase;
+  letter-spacing: 0.08em; font-family: var(--mono); margin-bottom: 10px;
+}
+.hist-item {
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.hist-item:hover { border-color: var(--sage); }
+.hi-headline { font-size: 12px; color: var(--text); line-height: 1.4; margin-bottom: 4px; }
+.hi-meta { display: flex; gap: 8px; align-items: center; }
+.hi-cat {
+  font-family: var(--mono); font-size: 10px; padding: 1px 6px;
+  border-radius: 3px; text-transform: uppercase;
+}
+.hi-time { font-family: var(--mono); font-size: 10px; color: var(--t3); }
+
+/* Connect button */
+.connect-wrap { padding: 16px; margin-top: auto; border-top: 1px solid var(--border); }
+.connect-btn {
+  width: 100%;
+  background: var(--sage);
+  border: none; border-radius: 10px;
+  padding: 12px; color: white;
+  font-family: var(--sans); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: background 0.15s;
+}
+.connect-btn:hover { background: var(--sage2); }
+.connect-btn.connected {
+  background: var(--bg3); color: var(--t2); font-family: var(--mono); font-size: 12px;
+}
+
+/* ── MAIN AREA ── */
+.main {
+  margin-left: 300px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+@media (max-width: 768px) { .main { margin-left: 0; } }
+
+/* Top bar */
+.topbar {
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky; top: 0; z-index: 10;
+}
+.tb-title {
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.tb-sub { font-size: 13px; color: var(--t3); margin-top: 1px; }
+.network-badge {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 11px; color: var(--sage);
+  background: var(--sage3); border: 1px solid rgba(90,122,90,0.2);
+  padding: 5px 12px; border-radius: 20px;
+}
+.net-dot { width: 6px; height: 6px; background: var(--sage); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+
+/* ── CHAT AREA ── */
+.chat-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Welcome screen */
+.welcome {
+  text-align: center;
+  padding: 60px 20px 40px;
+}
+.welcome-icon { font-size: 48px; margin-bottom: 20px; }
+.welcome-title {
+  font-family: var(--serif);
+  font-size: 36px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 12px;
+  line-height: 1.2;
+}
+.welcome-sub {
+  font-size: 16px; color: var(--t2); line-height: 1.7;
+  max-width: 440px; margin: 0 auto 32px;
+}
+.starter-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  max-width: 480px; margin: 0 auto;
+}
+.starter-btn {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px; text-align: left;
+  cursor: pointer; transition: all 0.15s; font-family: var(--sans);
+}
+.starter-btn:hover { border-color: var(--sage); background: var(--sage3); }
+.starter-btn .sb-icon { font-size: 20px; margin-bottom: 6px; }
+.starter-btn .sb-text { font-size: 13px; color: var(--t2); line-height: 1.4; }
+
+/* Messages */
+.msg {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  animation: fadeUp 0.3s ease;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.msg.user { flex-direction: row-reverse; }
+
+.msg-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.msg-avatar.sage-av { background: var(--sage); color: white; }
+.msg-avatar.user-av { background: var(--bg3); color: var(--t2); }
+
+.msg-bubble {
+  max-width: 82%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.msg.user .msg-bubble {
+  background: var(--sage);
+  color: white;
+  border-color: var(--sage);
+}
+
+/* Advice card inside message */
+.advice-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.ac-header {
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+.ac-category {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid;
+}
+.cat-REBALANCE   { color: var(--blue);  border-color: rgba(26,95,168,0.3);  background: var(--blu2); }
+.cat-YIELD       { color: var(--sage);  border-color: rgba(90,122,90,0.3);  background: var(--sage3); }
+.cat-RISK        { color: var(--red);   border-color: rgba(192,57,43,0.3);  background: var(--red2); }
+.cat-DIVERSIFY   { color: var(--amber); border-color: rgba(181,117,10,0.3); background: var(--amb2); }
+.cat-TAKE_PROFIT { color: var(--sage);  border-color: rgba(90,122,90,0.3);  background: var(--sage3); }
+.cat-CUT_LOSS    { color: var(--red);   border-color: rgba(192,57,43,0.3);  background: var(--red2); }
+.cat-HEALTH_CHECK{ color: var(--t2);    border-color: var(--border);         background: var(--bg3); }
+
+.urgency-dots { display: flex; gap: 3px; }
+.urgency-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--bg3);
+}
+.urgency-dot.filled { background: var(--amber); }
+.urgency-dot.filled.high { background: var(--red); }
+
+.ac-body { padding: 14px 16px; }
+.ac-headline {
+  font-family: var(--serif);
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.ac-explanation {
+  font-size: 13px; color: var(--t2); line-height: 1.7; margin-bottom: 12px;
+}
+.ac-action {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--sage3);
+  border: 1px solid rgba(90,122,90,0.2);
+  border-radius: 8px; padding: 10px 12px;
+  font-size: 13px; color: var(--sage2); line-height: 1.5;
+  margin-bottom: 12px;
+}
+.ac-action-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+.ac-actions { display: flex; gap: 8px; }
+.ac-btn {
+  flex: 1; padding: 10px; border-radius: 8px;
+  font-family: var(--sans); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; border: 1px solid;
+}
+.ac-btn.follow {
+  background: var(--sage); color: white; border-color: var(--sage);
+}
+.ac-btn.follow:hover { background: var(--sage2); }
+.ac-btn.ignore {
+  background: transparent; color: var(--t2); border-color: var(--border);
+}
+.ac-btn.ignore:hover { border-color: var(--b2); color: var(--text); }
+.ac-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.ac-proof {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--sage);
+  text-decoration: none;
+  display: block;
+  opacity: 0.7;
+}
+.ac-proof:hover { opacity: 1; }
+
+/* Health score message card */
+.health-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 12px;
+}
+.hc-score-row {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 14px;
+}
+.hc-score {
+  font-family: var(--serif);
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.hc-score.great { color: var(--sage); }
+.hc-score.ok    { color: var(--amber); }
+.hc-score.bad   { color: var(--red); }
+.hc-label { font-size: 18px; font-family: var(--serif); margin-bottom: 3px; }
+.hc-sub   { font-size: 13px; color: var(--t2); }
+.hc-bar   { height: 8px; background: var(--bg3); border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+.hc-fill  { height: 100%; border-radius: 4px; transition: width 1s ease; }
+
+.hc-items { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hc-item {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px;
+}
+.hci-label { font-family: var(--mono); font-size: 10px; color: var(--t3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; }
+.hci-val   { font-size: 14px; font-weight: 500; color: var(--text); }
+
+/* Thinking indicator */
+.thinking {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--t3); font-size: 13px;
+}
+.thinking-dots span {
+  display: inline-block; width: 6px; height: 6px;
+  background: var(--t3); border-radius: 50; margin: 0 2px;
+  animation: dot-bounce 1.2s infinite ease-in-out;
+}
+.thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+.thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dot-bounce {
+  0%,80%,100%{ transform:scale(1); opacity:0.4; }
+  40%        { transform:scale(1.4); opacity:1; }
+}
+
+/* ── INPUT BAR ── */
+.input-wrap {
+  border-top: 1px solid var(--border);
+  background: var(--card);
+  padding: 16px 32px 20px;
+  position: sticky; bottom: 0;
+}
+.input-inner {
+  max-width: 760px; margin: 0 auto;
+  display: flex; gap: 10px; align-items: flex-end;
+}
+.chat-input {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  resize: none;
+  line-height: 1.5;
+  max-height: 120px;
+  transition: border-color 0.15s;
+}
+.chat-input::placeholder { color: var(--t3); }
+.chat-input:focus { border-color: var(--sage); }
+.send-btn {
+  width: 44px; height: 44px;
+  background: var(--sage); border: none; border-radius: 12px;
+  color: white; font-size: 18px; cursor: pointer;
+  transition: background 0.15s; display: flex;
+  align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.send-btn:hover { background: var(--sage2); }
+.send-btn:disabled { background: var(--bg3); color: var(--t3); cursor: not-allowed; }
+
+.input-hint {
+  font-size: 11px; color: var(--t3); margin-top: 6px;
+  font-family: var(--mono); text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">🌿</div>
+        <div class="logo-name">Sage</div>
+      </div>
+      <div class="logo-tag">Your AI Financial Advisor</div>
+    </div>
+
+    <!-- Wallet card -->
+    <div class="wallet-card" id="walletCard">
+      <div class="wc-label">Wallet</div>
+      <div class="wc-addr" id="walletAddr">Not connected</div>
+      <div class="wc-balance" id="walletBalance">—</div>
+      <div class="wc-balance-sub" id="walletBalanceSub">Connect to see your balance</div>
+    </div>
+
+    <!-- Health score -->
+    <div class="health-ring-wrap" id="healthWrap">
+      <div>
+        <div class="health-score" id="healthScore">—</div>
+        <div class="health-label" id="healthLabel">Not analysed</div>
+      </div>
+      <div class="health-bar-wrap">
+        <div class="health-bar">
+          <div class="health-fill" id="healthFill" style="width:0%"></div>
+        </div>
+        <div class="health-pct" id="healthPct">Portfolio health score</div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="history-section">
+      <div class="hs-title">Advice History</div>
+      <div id="historyList">
+        <div style="font-size:12px;color:var(--t3);font-family:var(--mono);">No history yet</div>
+      </div>
+    </div>
+
+    <!-- Connect -->
+    <div class="connect-wrap">
+      <button class="connect-btn" id="connectBtn" onclick="connectWallet()">
+        Connect Wallet
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="tb-title">Financial Advisor</div>
+        <div class="tb-sub" id="topbarSub">Ask me anything about your portfolio</div>
+      </div>
+      <div class="network-badge"><div class="net-dot"></div>Mantle Sepolia</div>
+    </div>
+
+    <div class="chat-wrap" id="chatWrap">
+      <!-- Welcome screen -->
+      <div class="welcome" id="welcomeScreen">
+        <div class="welcome-icon">🌿</div>
+        <div class="welcome-title">Good to meet you.<br/><em style="font-style:italic;color:var(--t2);">Let's look at your portfolio.</em></div>
+        <div class="welcome-sub">I'm Sage — your personal AI financial advisor on Mantle. Connect your wallet and I'll tell you exactly where you stand and what to do next.</div>
+        <div class="starter-grid">
+          <button class="starter-btn" onclick="sendStarter('How healthy is my portfolio?')">
+            <div class="sb-icon">💚</div>
+            <div class="sb-text">How healthy is my portfolio?</div>
+          </button>
+          <button class="starter-btn" onclick="sendStarter('Am I taking too much risk?')">
+            <div class="sb-icon">⚠️</div>
+            <div class="sb-text">Am I taking too much risk?</div>
+          </button>
+          <button class="starter-btn" onclick="sendStarter('How can I earn more yield on my holdings?')">
+            <div class="sb-icon">📈</div>
+            <div class="sb-text">How can I earn more yield?</div>
+          </button>
+          <button class="starter-btn" onclick="sendStarter('Should I rebalance anything?')">
+            <div class="sb-icon">⚖️</div>
+            <div class="sb-text">Should I rebalance?</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-wrap">
+      <div class="input-inner">
+        <textarea class="chat-input" id="chatInput" rows="1" placeholder="Ask Sage about your portfolio..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+          oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+      </div>
+      <div class="input-hint">Sage uses Claude AI · Every insight logged on Mantle Network</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────────────────────
+const MANTLE_RPC      = 'https://rpc.sepolia.mantle.xyz';
+const MANTLE_CHAIN_ID = '0x138B';
+const EXPLORER        = 'https://sepolia.mantlescan.xyz';
+const CONTRACT_ADDR   = '0x0000000000000000000000000000000000000000'; // update after deploy
+const CLAUDE_API_KEY  = ''; // add your key
+
+const ADVICE_CATEGORIES = ['REBALANCE','YIELD','RISK','DIVERSIFY','TAKE_PROFIT','CUT_LOSS','HEALTH_CHECK'];
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let connectedWallet = '';
+let portfolioData   = null;
+let adviceHistory   = JSON.parse(localStorage.getItem('sageHistory') || '[]');
+let isThinking      = false;
+let conversationHistory = [];
+
+// ── Wallet ────────────────────────────────────────────────────────────────────
+async function connectWallet() {
+  if (!window.ethereum) { alert('MetaMask required'); return; }
+  try {
+    try {
+      await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: MANTLE_CHAIN_ID }] });
+    } catch (e) {
+      if (e.code === 4902) {
+        await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [{
+          chainId: MANTLE_CHAIN_ID, chainName: 'Mantle Sepolia Testnet',
+          nativeCurrency: { name: 'MNT', symbol: 'MNT', decimals: 18 },
+          rpcUrls: [MANTLE_RPC], blockExplorerUrls: [EXPLORER],
+        }]});
+      }
+    }
+    const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    connectedWallet = accounts[0];
+    const btn = document.getElementById('connectBtn');
+    btn.textContent = short(connectedWallet);
+    btn.classList.add('connected');
+    await loadPortfolio();
+    document.getElementById('topbarSub').textContent = `Advising ${short(connectedWallet)}`;
+  } catch (e) { console.error(e); }
+}
+
+async function loadPortfolio() {
+  try {
+    const [balHex, txCountHex] = await Promise.all([
+      rpc('eth_getBalance', [connectedWallet, 'latest']),
+      rpc('eth_getTransactionCount', [connectedWallet, 'latest']),
+    ]);
+    const balMNT = (parseInt(balHex, 16) / 1e18).toFixed(4);
+    const txCount = parseInt(txCountHex, 16);
+    let txs = [];
+    try {
+      const r = await fetch(`https://api-sepolia.mantlescan.xyz/api?module=account&action=txlist&address=${connectedWallet}&sort=desc&offset=20&page=1`);
+      const d = await r.json();
+      if (d.status === '1') txs = d.result;
+    } catch {}
+
+    let mntPrice = 0;
+    try {
+      const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=mantle&vs_currencies=usd');
+      const d = await r.json();
+      mntPrice = d?.mantle?.usd || 0;
+    } catch {}
+
+    portfolioData = { balMNT, txCount, txs, mntPrice, wallet: connectedWallet };
+    const balUSD = (parseFloat(balMNT) * mntPrice).toFixed(2);
+
+    document.getElementById('walletAddr').textContent = short(connectedWallet);
+    document.getElementById('walletBalance').textContent = `${balMNT} MNT`;
+    document.getElementById('walletBalanceSub').textContent = mntPrice > 0 ? `≈ $${balUSD} USD` : 'Price unavailable';
+
+    // Auto-greet
+    setTimeout(() => {
+      addSageMessage(`Hello! I can see your wallet. You're holding **${balMNT} MNT**${mntPrice > 0 ? ` (about $${balUSD})` : ''} on Mantle Sepolia with ${txCount} total transactions. What would you like to know about your portfolio?`);
+    }, 300);
+  } catch (e) { console.error('Portfolio load failed:', e); }
+}
+
+// ── Chat ──────────────────────────────────────────────────────────────────────
+function sendStarter(msg) {
+  document.getElementById('welcomeScreen')?.remove();
+  document.getElementById('chatInput').value = msg;
+  sendMessage();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const msg   = input.value.trim();
+  if (!msg || isThinking) return;
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('welcomeScreen')?.remove();
+
+  addUserMessage(msg);
+  conversationHistory.push({ role: 'user', content: msg });
+
+  isThinking = true;
+  document.getElementById('sendBtn').disabled = true;
+  const thinkEl = addThinkingIndicator();
+
+  try {
+    const response = await getAIResponse(msg);
+    thinkEl.remove();
+    isThinking = false;
+    document.getElementById('sendBtn').disabled = false;
+
+    if (response.type === 'advice') {
+      await handleAdviceResponse(response);
+    } else {
+      addSageMessage(response.message);
+      conversationHistory.push({ role: 'assistant', content: response.message });
+    }
+  } catch (e) {
+    thinkEl.remove();
+    isThinking = false;
+    document.getElementById('sendBtn').disabled = false;
+    addSageMessage("I had trouble processing that. Please try again.");
+    console.error(e);
+  }
+}
+
+async function getAIResponse(userMessage) {
+  if (!CLAUDE_API_KEY) {
+    return getMockResponse(userMessage);
+  }
+
+  const systemPrompt = `You are Sage — a warm, clear, and trustworthy personal financial advisor for crypto portfolios on Mantle Network. You speak plainly, like a smart friend who happens to know finance deeply. Never use jargon without explaining it. Never be alarmist. Always be honest.
+
+${portfolioData ? `
+CURRENT PORTFOLIO DATA:
+- Wallet: ${portfolioData.wallet}
+- Balance: ${portfolioData.balMNT} MNT (~$${(parseFloat(portfolioData.balMNT) * portfolioData.mntPrice).toFixed(2)} USD)
+- MNT price: $${portfolioData.mntPrice}
+- Total transactions: ${portfolioData.txCount}
+- Recent transactions (last 20): ${portfolioData.txs.slice(0,8).map(t => {
+    const isOut = t.from?.toLowerCase() === portfolioData.wallet.toLowerCase();
+    const val = (Number(t.value)/1e18).toFixed(4);
+    const age = Math.floor((Date.now()/1000 - parseInt(t.timeStamp))/3600);
+    return `${isOut?'OUT':'IN'} ${val} MNT ${age}h ago`;
+  }).join(', ')}
+` : 'No wallet connected yet.'}
+
+When you have specific actionable financial advice to give, respond with JSON:
+{
+  "type": "advice",
+  "message": "conversational intro before the card",
+  "advice": {
+    "category": "REBALANCE|YIELD|RISK|DIVERSIFY|TAKE_PROFIT|CUT_LOSS|HEALTH_CHECK",
+    "headline": "short impactful headline",
+    "explanation": "2-3 sentences plain English explanation",
+    "action": "specific concrete action to take",
+    "urgency": 1-5,
+    "healthScore": 0-100
+  }
+}
+
+For general conversation/questions, respond with JSON:
+{
+  "type": "message",
+  "message": "your response in plain English"
+}
+
+Always respond with valid JSON only.`;
+
+  const messages = [
+    ...conversationHistory.slice(-8),
+    { role: 'user', content: userMessage }
+  ];
+
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': CLAUDE_API_KEY,
+      'anthropic-version': '2023-06-01',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 700,
+      system: systemPrompt,
+      messages,
+    }),
+  });
+
+  const data = await res.json();
+  const raw  = data.content?.[0]?.text || '{}';
+  const clean = raw.replace(/```json|```/g, '').trim();
+  return JSON.parse(clean);
+}
+
+function getMockResponse(msg) {
+  const lower = msg.toLowerCase();
+  if (lower.includes('health') || lower.includes('how am i')) {
+    return {
+      type: 'advice',
+      message: "Let me take a look at your portfolio overall.",
+      advice: {
+        category: 'HEALTH_CHECK',
+        headline: 'Your portfolio is 100% concentrated in MNT',
+        explanation: 'You\'re holding all your funds in a single asset — MNT. While MNT has strong fundamentals as the native token of Mantle Network, having zero diversification means your entire portfolio moves with one asset. A sharp drop in MNT affects everything you have.',
+        action: 'Consider allocating 20–30% into stablecoins like USDC or USDT. This gives you a buffer during volatility without leaving the Mantle ecosystem.',
+        urgency: 2,
+        healthScore: 62,
+      }
+    };
+  }
+  if (lower.includes('risk')) {
+    return {
+      type: 'advice',
+      message: "Good question. Here's what I see on the risk front.",
+      advice: {
+        category: 'RISK',
+        headline: 'Moderate risk — single asset, no hedging',
+        explanation: 'Your current setup is moderately risky. You hold one asset with no stablecoin buffer or hedging positions. If MNT drops 30% in a day (which is possible in crypto), your portfolio drops 30% with it.',
+        action: 'The simplest risk reduction: move 25% into USDC on Mantle. You stay in the ecosystem but protect a quarter of your capital from volatility.',
+        urgency: 3,
+        healthScore: 58,
+      }
+    };
+  }
+  if (lower.includes('yield') || lower.includes('earn')) {
+    return {
+      type: 'advice',
+      message: "Here's how you could put your MNT to work.",
+      advice: {
+        category: 'YIELD',
+        headline: 'Your MNT is sitting idle — you could be earning',
+        explanation: 'Holding MNT in a wallet earns you nothing. Several protocols on Mantle offer yield on MNT deposits — typically 4–12% APY. This means your holdings could be compounding automatically instead of sitting still.',
+        action: 'Look into Lendle or Agni Finance on Mantle Mainnet. Depositing even a portion of your MNT into a lending protocol lets your money work while you hold.',
+        urgency: 2,
+        healthScore: 65,
+      }
+    };
+  }
+  if (lower.includes('rebalance')) {
+    return {
+      type: 'advice',
+      message: "Let's look at whether your allocation makes sense right now.",
+      advice: {
+        category: 'REBALANCE',
+        headline: 'Consider a 70/30 split: MNT + stablecoin',
+        explanation: 'Right now you\'re 100% MNT. A simple rebalance to 70% MNT and 30% USDC gives you exposure to upside while keeping a portion safe. This is a conservative allocation that works well for most DeFi participants.',
+        action: 'Swap 30% of your MNT to USDC on a Mantle DEX like Agni Finance. Takes about 2 minutes and significantly improves your risk profile.',
+        urgency: 2,
+        healthScore: 70,
+      }
+    };
+  }
+  return {
+    type: 'message',
+    message: "That\'s a great question. Connect your wallet if you haven\'t already and I\'ll give you a personalised answer based on your actual holdings."
+  };
+}
+
+async function handleAdviceResponse(response) {
+  addSageMessage(response.message);
+  const adv = response.advice;
+
+  // Update health score in sidebar
+  updateHealthScore(adv.healthScore);
+
+  // Add advice card
+  const id = Date.now();
+  addAdviceCard(adv, id);
+
+  // Log to history
+  const histItem = { ...adv, id, timestamp: Date.now(), status: 'PENDING' };
+  adviceHistory.unshift(histItem);
+  localStorage.setItem('sageHistory', JSON.stringify(adviceHistory.slice(0, 20)));
+  renderHistory();
+
+  // Store on-chain (if contract deployed and wallet connected)
+  if (connectedWallet && CONTRACT_ADDR !== '0x0000000000000000000000000000000000000000') {
+    storeAdviceOnChain(adv, id).catch(console.error);
+  }
+
+  conversationHistory.push({ role: 'assistant', content: `${response.message} [Advice: ${adv.headline}]` });
+}
+
+// ── Render helpers ────────────────────────────────────────────────────────────
+function addUserMessage(text) {
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = `
+    <div class="msg-avatar user-av">👤</div>
+    <div class="msg-bubble">${escHtml(text)}</div>`;
+  document.getElementById('chatWrap').appendChild(el);
+  scrollChat();
+}
+
+function addSageMessage(text) {
+  const el = document.createElement('div');
+  el.className = 'msg';
+  el.innerHTML = `
+    <div class="msg-avatar sage-av">🌿</div>
+    <div class="msg-bubble">${renderMarkdown(text)}</div>`;
+  document.getElementById('chatWrap').appendChild(el);
+  scrollChat();
+}
+
+function addAdviceCard(adv, id) {
+  const urgencyDots = Array.from({length:5}, (_,i) => {
+    const filled = i < adv.urgency;
+    const high   = adv.urgency >= 4 && filled;
+    return `<div class="urgency-dot${filled?' filled':''}${high?' high':''}"></div>`;
+  }).join('');
+
+  const el = document.createElement('div');
+  el.className = 'msg';
+  el.innerHTML = `
+    <div class="msg-avatar sage-av">🌿</div>
+    <div style="max-width:82%;">
+      <div class="advice-card" id="card-${id}">
+        <div class="ac-header">
+          <span class="ac-category cat-${adv.category}">${adv.category.replace('_',' ')}</span>
+          <div class="urgency-dots">${urgencyDots}</div>
+        </div>
+        <div class="ac-body">
+          <div class="ac-headline">${escHtml(adv.headline)}</div>
+          <div class="ac-explanation">${escHtml(adv.explanation)}</div>
+          <div class="ac-action">
+            <span class="ac-action-icon">→</span>
+            <span>${escHtml(adv.action)}</span>
+          </div>
+          <div class="ac-actions">
+            <button class="ac-btn follow" id="follow-${id}" onclick="followAdvice(${id},'${adv.category}')">
+              Follow this advice
+            </button>
+            <button class="ac-btn ignore" id="ignore-${id}" onclick="ignoreAdvice(${id})">
+              Not now
+            </button>
+          </div>
+          <div id="proof-${id}"></div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('chatWrap').appendChild(el);
+  scrollChat();
+}
+
+function addThinkingIndicator() {
+  const el = document.createElement('div');
+  el.className = 'msg';
+  el.id = 'thinking-indicator';
+  el.innerHTML = `
+    <div class="msg-avatar sage-av">🌿</div>
+    <div class="msg-bubble">
+      <div class="thinking">
+        Thinking
+        <div class="thinking-dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('chatWrap').appendChild(el);
+  scrollChat();
+  return el;
+}
+
+function updateHealthScore(score) {
+  const el    = document.getElementById('healthScore');
+  const label = document.getElementById('healthLabel');
+  const fill  = document.getElementById('healthFill');
+  const pct   = document.getElementById('healthPct');
+
+  const cls   = score >= 75 ? 'great' : score >= 50 ? 'ok' : 'bad';
+  const fillCls = score >= 75 ? 'hf-great' : score >= 50 ? 'hf-ok' : 'hf-bad';
+  const lbl   = score >= 75 ? 'Healthy portfolio' : score >= 50 ? 'Needs attention' : 'At risk';
+
+  el.textContent    = score;
+  el.className      = `health-score ${cls}`;
+  label.textContent = lbl;
+  fill.style.width  = score + '%';
+  fill.className    = `health-fill ${fillCls}`;
+  pct.textContent   = `Score: ${score}/100`;
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!adviceHistory.length) {
+    el.innerHTML = '<div style="font-size:12px;color:var(--t3);font-family:var(--mono);">No history yet</div>';
+    return;
+  }
+  const catColors = {
+    REBALANCE:'var(--blue)',YIELD:'var(--sage)',RISK:'var(--red)',
+    DIVERSIFY:'var(--amber)',TAKE_PROFIT:'var(--sage)',CUT_LOSS:'var(--red)',HEALTH_CHECK:'var(--t2)'
+  };
+  el.innerHTML = adviceHistory.slice(0,8).map(item => {
+    const color = catColors[item.category] || 'var(--t2)';
+    const ago   = timeAgo(item.timestamp);
+    return `
+      <div class="hist-item">
+        <div class="hi-headline">${escHtml(item.headline)}</div>
+        <div class="hi-meta">
+          <span class="hi-cat" style="color:${color};background:${color}18;border:1px solid ${color}44;">
+            ${item.category.replace('_',' ')}
+          </span>
+          <span class="hi-time">${ago}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── Follow / Ignore ───────────────────────────────────────────────────────────
+async function followAdvice(id, category) {
+  const followBtn = document.getElementById(`follow-${id}`);
+  const ignoreBtn = document.getElementById(`ignore-${id}`);
+  if (!followBtn) return;
+  followBtn.disabled = true;
+  ignoreBtn.disabled = true;
+  followBtn.textContent = 'Following via Byreal...';
+
+  // Simulate Byreal execution (real: use Byreal Perps CLI / Agent Skills)
+  await new Promise(r => setTimeout(r, 1500));
+
+  const txRef = `byreal_${Date.now().toString(16)}`;
+  followBtn.textContent = '✓ Done';
+
+  const proofEl = document.getElementById(`proof-${id}`);
+  if (proofEl) {
+    proofEl.innerHTML = `<a class="ac-proof" href="${EXPLORER}" target="_blank">↗ Execution ref: ${txRef}</a>`;
+  }
+
+  // Update history
+  const item = adviceHistory.find(a => a.id === id);
+  if (item) { item.status = 'FOLLOWED'; item.txRef = txRef; }
+  localStorage.setItem('sageHistory', JSON.stringify(adviceHistory));
+  renderHistory();
+
+  // Record decision on-chain
+  if (connectedWallet && CONTRACT_ADDR !== '0x0000000000000000000000000000000000000000') {
+    recordDecisionOnChain(id, 1, txRef).catch(console.error); // 1 = FOLLOWED
+  }
+
+  addSageMessage("Great — I've recorded that you followed this advice. The execution reference has been noted. Let me know how it goes, and I'll check in on your portfolio again soon.");
+}
+
+function ignoreAdvice(id) {
+  const followBtn = document.getElementById(`follow-${id}`);
+  const ignoreBtn = document.getElementById(`ignore-${id}`);
+  if (followBtn) followBtn.disabled = true;
+  if (ignoreBtn) { ignoreBtn.disabled = true; ignoreBtn.textContent = 'Skipped'; }
+
+  const item = adviceHistory.find(a => a.id === id);
+  if (item) item.status = 'IGNORED';
+  localStorage.setItem('sageHistory', JSON.stringify(adviceHistory));
+  renderHistory();
+
+  // Record on-chain
+  if (connectedWallet && CONTRACT_ADDR !== '0x0000000000000000000000000000000000000000') {
+    recordDecisionOnChain(id, 2, '').catch(console.error); // 2 = IGNORED
+  }
+
+  addSageMessage("No problem. I've noted that. Is there anything else about your portfolio you'd like to think through?");
+}
+
+// ── On-chain interaction ──────────────────────────────────────────────────────
+async function storeAdviceOnChain(adv, id) {
+  if (!window.ethereum || !connectedWallet) return;
+  const catIdx = ADVICE_CATEGORIES.indexOf(adv.category);
+  if (catIdx < 0) return;
+
+  // logAdvice(address,uint8,string,string,string,uint8,uint8)
+  const selector = '0x'; // will be computed by wallet
+  try {
+    await window.ethereum.request({
+      method: 'eth_sendTransaction',
+      params: [{
+        from: connectedWallet,
+        to:   CONTRACT_ADDR,
+        data: encodeLogAdvice(connectedWallet, catIdx, adv.headline, adv.explanation, adv.action, adv.urgency, adv.healthScore),
+        gas:  '0x30D40',
+      }],
+    });
+  } catch (e) { console.log('On-chain store skipped:', e.message); }
+}
+
+async function recordDecisionOnChain(adviceId, decision, txRef) {
+  if (!window.ethereum || !connectedWallet) return;
+  try {
+    const refBytes = txRef ? ('0x' + txRef.slice(0,64).padEnd(64,'0')) : ('0x' + '0'.repeat(64));
+    await window.ethereum.request({
+      method: 'eth_sendTransaction',
+      params: [{
+        from: connectedWallet,
+        to:   CONTRACT_ADDR,
+        data: encodeRecordDecision(adviceId, decision, refBytes),
+        gas:  '0x186A0',
+      }],
+    });
+  } catch (e) { console.log('Decision record skipped:', e.message); }
+}
+
+function encodeLogAdvice(wallet, cat, headline, explanation, action, urgency, health) {
+  // selector for logAdvice(address,uint8,string,string,string,uint8,uint8)
+  const sel = '0x8b4f4be9';
+  const p32 = n => BigInt(n).toString(16).padStart(64,'0');
+  const str = s => {
+    const b = new TextEncoder().encode(s);
+    const pad = Math.ceil(b.length/32)*32;
+    const padded = new Uint8Array(pad); padded.set(b);
+    let hex = ''; for (const x of padded) hex += x.toString(16).padStart(2,'0');
+    return p32(b.length) + hex;
+  };
+  const addr  = wallet.slice(2).padStart(64,'0');
+  const catH  = p32(cat);
+  const urgH  = p32(urgency);
+  const hlthH = p32(health);
+  const hl = str(headline), ex = str(explanation), ac = str(action);
+  const base  = 7 * 32;
+  const off1  = base;
+  const off2  = base + 32 + Math.ceil(new TextEncoder().encode(headline).length/32)*32;
+  const off3  = off2 + 32 + Math.ceil(new TextEncoder().encode(explanation).length/32)*32;
+  return sel + addr + catH + p32(off1) + p32(off2) + p32(off3) + urgH + hlthH + hl + ex + ac;
+}
+
+function encodeRecordDecision(id, decision, refBytes) {
+  const sel = '0x4c3af6e0';
+  const p32 = n => BigInt(n).toString(16).padStart(64,'0');
+  return sel + p32(id) + p32(decision) + refBytes.slice(2).padStart(64,'0');
+}
+
+// ── Utils ─────────────────────────────────────────────────────────────────────
+const short   = a => a ? `${a.slice(0,8)}...${a.slice(-6)}` : '';
+const escHtml = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const renderMarkdown = s => s
+  .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\*(.*?)\*/g, '<em>$1</em>')
+  .replace(/`(.*?)`/g, '<code style="font-family:var(--mono);background:var(--bg2);padding:1px 4px;border-radius:3px;font-size:12px;">$1</code>');
+const timeAgo = ts => {
+  const d = Date.now()-ts, m = Math.floor(d/60000);
+  if (m<1) return 'just now'; if (m<60) return `${m}m ago`;
+  const h = Math.floor(m/60); if (h<24) return `${h}h ago`;
+  return `${Math.floor(h/24)}d ago`;
+};
+const scrollChat = () => {
+  const el = document.getElementById('chatWrap');
+  el.scrollTop = el.scrollHeight;
+};
+async function rpc(method, params) {
+  const r = await fetch(MANTLE_RPC, {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({jsonrpc:'2.0',id:1,method,params}),
+  });
+  return (await r.json()).result;
+}
+
+// Init
+renderHistory();
+</script>
+</body>
+</html>
